@@ -51,4 +51,4 @@ If the Game changes in a way that affects your privacy (for example, if online f
 
 If you have any questions about this Privacy Policy, please contact us at:
 
-**Email:** YOUR-EMAIL@example.com
+**Email:** emregulsu89@gmail.com
