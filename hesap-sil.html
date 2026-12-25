@@ -32,7 +32,7 @@ $("f").addEventListener("submit",async ev=>{ev.preventDefault();$("b").disabled=
   const ad=(await get(ref(db,"kullanicilar/"+u.uid+"/adAnahtar"))).val();
   const sil={["kullanicilar/"+u.uid]:null,["kullaniciOzel/"+u.uid]:null,["aktifOyuncular/"+u.uid]:null};
   if(ad){sil["adlar/"+ad]=null;sil["girisler/"+ad]=null}
-  await update(ref(db),sil);await deleteUser(u);$("f").reset();$("sonuc").textContent="Hesabın silindi. / Your account was deleted."}
+  await update(ref(db),sil);for(const y of ["haftalik/","gunluk/"])try{await update(ref(db),{[y+u.uid]:null})}catch(x){}await deleteUser(u);$("f").reset();$("sonuc").textContent="Hesabın silindi. / Your account was deleted."}
  catch(h){const y=/credential|password|user-not|email/.test(h.code||"");$("sonuc").textContent=y?"E-posta veya şifre yanlış. / Wrong e-mail or password.":"Silinemedi, tekrar dene. / Failed, try again."}
  $("b").disabled=false});
 </script></body></html>
