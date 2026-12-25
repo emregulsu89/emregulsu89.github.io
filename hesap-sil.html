@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yık Kutuları - Hesap Silme / Delete Account</title>
+<style>
+body{margin:0;background:#1d130c;color:#f6ead2;font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:32px 20px}
+h1{color:#ffd055;font-size:28px;margin:0 0 4px}h2{font-size:20px;color:#ffd055;margin:32px 0 8px}
+form{background:#33231a;border:3px solid #6b6f76;border-radius:10px;padding:20px;margin-top:20px}
+label{display:block;margin:12px 0 4px}input[type=email],input[type=password]{width:100%;box-sizing:border-box;padding:12px;font-size:17px;border:1px solid #6b6f76;border-radius:6px;background:#1d130c;color:#fff}
+.onay{display:flex;gap:10px;align-items:flex-start}.onay input{margin-top:6px}
+button{margin-top:18px;width:100%;padding:14px;font-size:18px;font-weight:700;border:0;border-radius:8px;background:#b3261e;color:#fff;cursor:pointer}button:disabled{opacity:.5}
+#sonuc{margin-top:14px;font-weight:600;min-height:26px}small{color:#cbb793}
+</style></head><body><main>
+<h1>Yık Kutuları</h1><p>Hesap ve veri silme / Account and data deletion</p>
+<form id="f"><label for="e">E-posta / E-mail</label><input id="e" type="email" autocomplete="username" required>
+<label for="s">Şifre / Password</label><input id="s" type="password" autocomplete="current-password" required>
+<label class="onay"><input id="o" type="checkbox" required><span>Hesabımın kalıcı olarak silineceğini anladım.<br><small>I understand my account will be permanently deleted.</small></span></label>
+<button id="b">Hesabımı Sil / Delete My Account</button><div id="sonuc" role="status"></div></form>
+<h2>Ne silinir? / What is deleted?</h2>
+<p>E-posta, kullanıcı adı, puan, galibiyet ve mağlubiyet kayıtları, cihaz kimliği özeti. Hesap banlıysa ban kaydı (kullanıcı adı, sebep, cihaz özeti) kötüye kullanımı önlemek için saklanabilir.</p>
+<p><small>E-mail, username, points, win/loss records and the device ID hash. If the account is banned, the ban record (username, reason, device hash) may be kept to prevent abuse.</small></p>
+<h2>Oyunun içinden / In the game</h2><p>Ana menü &gt; Hesabım &gt; Hesabı Sil<br><small>Main menu &gt; My Account &gt; Delete Account</small></p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,get,update} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyAcxuP2ADgtB-Tbvox8QA-_DOzTkrbPnps",authDomain:"yikkutulari.firebaseapp.com",projectId:"yikkutulari",databaseURL:"https://yikkutulari-default-rtdb.europe-west1.firebasedatabase.app"});
+const auth=getAuth(app),db=getDatabase(app),$=i=>document.getElementById(i);
+$("f").addEventListener("submit",async ev=>{ev.preventDefault();$("b").disabled=true;$("sonuc").textContent="Siliniyor... / Deleting...";
+ try{const u=(await signInWithEmailAndPassword(auth,$("e").value.trim(),$("s").value)).user;
+  const ad=(await get(ref(db,"kullanicilar/"+u.uid+"/adAnahtar"))).val();
+  const sil={["kullanicilar/"+u.uid]:null,["kullaniciOzel/"+u.uid]:null,["aktifOyuncular/"+u.uid]:null};
+  if(ad){sil["adlar/"+ad]=null;sil["girisler/"+ad]=null}
+  await update(ref(db),sil);await deleteUser(u);$("f").reset();$("sonuc").textContent="Hesabın silindi. / Your account was deleted."}
+ catch(h){const y=/credential|password|user-not|email/.test(h.code||"");$("sonuc").textContent=y?"E-posta veya şifre yanlış. / Wrong e-mail or password.":"Silinemedi, tekrar dene. / Failed, try again."}
+ $("b").disabled=false});
+</script></body></html>
